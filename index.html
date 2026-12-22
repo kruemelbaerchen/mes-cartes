@@ -43,7 +43,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 @media(prefers-reduced-motion:no-preference){.trace path{animation:tr 1s cubic-bezier(.45,0,.2,1) backwards}@keyframes tr{from{clip-path:inset(-24px 100% -24px -24px)}to{clip-path:inset(-24px)}}.btn,.nt,.po{transition:transform .12s}.btn:active,.nt:active,.po:active{transform:scale(.975)}.entre{animation:en .2s ease-out}@keyframes en{from{opacity:.2}}}
 @media(max-height:520px){#piles .fach{margin-top:12px;font-size:15px}#piles h1{font-size:24px;margin-bottom:8px}#lpiles{gap:5px}.pile{padding:4px 10px;border-radius:14px}.art{border-radius:8px}.tx>span{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.tx .sg{display:none}.tx b{font-size:15.5px}.tx small{flex:none;white-space:nowrap;font-size:13px}}
 </style>
-<p class="fach">Spé SVT, Terminale</p><h1>Mes cartes</h1><div id="lpiles"></div>
+<p class="fach">Spécialité SVT, Terminale</p><h1>Mes cartes</h1><div id="lpiles"></div>
 </main>
 
 <main class="ecran" id="portions" hidden>
@@ -151,12 +151,12 @@ button.hint{display:inline-block;min-height:44px;padding:7px 18px;border:1px sol
 .micro .fig{width:auto;margin:0 auto}.micro .top{display:none}#carte.defile{overflow-y:auto}
 .fini{height:100%;display:grid;align-content:center;text-align:center;gap:6px}.fini .dq{width:104px;height:104px;font-size:40px;margin:0 auto 14px}.fini b{font-size:24px;letter-spacing:-.2px}.fini>span{color:var(--mute);font-size:17px}.fini .sg{width:210px;margin:20px auto 0}
 </style>
-<div class="haut"><button id="r2" aria-label="Retour aux portions"></button><div id="reste" role="progressbar" aria-label="Avancement"><i></i></div><button id="annule" aria-label="Annuler la dernière réponse"></button></div>
+<div class="haut"><button id="r2" aria-label="Retour aux parties"></button><div id="reste" role="progressbar" aria-label="Avancement"><i></i></div><button id="annule" aria-label="Annuler la dernière réponse"></button></div>
 <div id="carte" aria-live="polite"></div><div id="pied"></div>
 </main>
 </div>
 
-<script src="cartes.js?v=5"></script>
+<script src="cartes.js?v=7"></script>
 <script>
 {
 const $=i=>document.getElementById(i),PILES=window.PILES,by={},KEY="mes-cartes-1";
@@ -186,14 +186,14 @@ let debut=true;const segments=(x=X)=>`<span class="sg">${x.portions.map((_,i)=>{
 const prochain=(x=X)=>x.cartes.some(c=>!vu(c))?today()+1:Math.min(...x.cartes.map(c=>vu(c)[1]).filter(d=>d>today())); // tant qu’il reste des portions, la suite est demain
 const action=j=>j.r.length?`Réviser ${pl(Math.min(LOT,j.r.length))}`:`Apprendre ${pl(j.n.length)}`;
 const etudie=()=>{const j=jour();lance(j.r.length?j.r.sort((a,b)=>vu(a)[1]-vu(b)[1]).slice(0,LOT):j.n)};
-const etat=x=>{if(!x.cartes.some(vu))return pl(x.cartes.length);const j=jour(x);return j.r.length?`${j.r.length} à revoir`:j.n.length?`${j.n.length} à apprendre`:`suite ${quand(prochain(x)-today())}`};
+const etat=x=>{if(!x.cartes.some(vu))return pl(x.cartes.length);const j=jour(x);return j.r.length?`${j.r.length} à revoir`:j.n.length?`${j.n.length} à apprendre`:"à jour"};
 const piles=()=>{$("lpiles").innerHTML=PILES.map((x,i)=>`<button class="pile" data-i="${i}">${couverture(x)}<span class="tx"><span><b>${x.nom}</b><small>${etat(x)}</small></span>${ico("m9 5 7 7-7 7")}${x.cartes.some(vu)?segments(x):""}</span></button>`).join("");debut=false};
 $("lpiles").onclick=e=>{const b=e.target.closest(".pile");if(b){X=PILES[b.dataset.i];avance("portions")}};
 // ---------- portions : disque vide, rempli à moitié, plein
 const disque=(p,k)=>`<span class="dq${k>=1?" p":""}" style="--k:${k>=1?100:0}%">${p}</span>`;
 const portions=()=>{const j=jour(),n=Math.ceil(X.portions.length/2);$("nom").textContent=X.nom;$("grille").style.cssText=`grid-template-rows:repeat(${n},minmax(0,1fr));flex-basis:${n*120}px`;
-  $("grille").innerHTML=X.portions.map((n,i)=>{const l=de(i+1),v=l.filter(vu).length,d=l.filter(du).length,x=l.length-v;return`<button class="po${j.p==i+1&&!j.r.length?" ici":""}" data-p="${i+1}"><div>${disque(i+1,v/l.length)}<small${d?' class="d"':""}>${d?`${d} à revoir`:!v?pl(x):x?`encore ${x}`:"terminée"}</small></div><span>${n}</span></button>`}).join("");
-  const a=j.r.length+j.n.length,b=$("etudier");b.hidden=!a;$("suite").hidden=!!a;$("suite").textContent=`Terminé pour aujourd’hui, suite ${quand(prochain()-today())}`;
+  $("grille").innerHTML=X.portions.map((n,i)=>{const l=de(i+1),v=l.filter(vu).length,d=l.filter(du).length,x=l.length-v;return`<button class="po${j.p==i+1&&!j.r.length?" ici":""}" data-p="${i+1}"><div>${disque(i+1,v/l.length)}<small${d?' class="d"':""}>${d?`${d} à revoir`:!v?pl(x):x?`${x} à apprendre`:"terminée"}</small></div><span>${n}</span></button>`}).join("");
+  const a=j.r.length+j.n.length,b=$("etudier");b.hidden=!a;$("suite").hidden=!!a;$("suite").textContent=`À jour. Prochaines cartes ${quand(prochain()-today())}.`;
   b.textContent=action(j)};
 $("grille").onclick=e=>{const b=e.target.closest(".po");if(!b)return;const l=de(b.dataset.p),y=l.filter(c=>!vu(c)||du(c));lance(y.length?y:l)};
 $("etudier").onclick=etudie;
@@ -207,13 +207,13 @@ const trous=(t,o)=>t.replace(/\{\{c\d+::(.*?)\}\}/g,(_,x)=>`<span class="cloze">
 const F=x=>x?`<div class="f">${x}</div>`:"";
 const etude=()=>{const c=by[Q[0]],z=$("carte");$("annule").style.visibility=pile.length?"":"hidden";
   const jg=$("reste").firstElementChild;jg.style.width=(N-Q.length)/N*100+"%";
-  if(!c){z.className="";z.style.fontSize="";z.scrollTop=0;z.innerHTML=`<div class="fini">${FAIT?disque(FAIT,1):""}<b>${FAIT?`Portion ${FAIT} terminée`:"Révision terminée"}</b><span>${suite()}</span>${segments()}</div>`;$("pied").innerHTML='<button class="btn" id="fin">Terminer</button>';return}
+  if(!c){z.className="";z.style.fontSize="";z.scrollTop=0;z.innerHTML=`<div class="fini">${FAIT?disque(FAIT,1):""}<b>${FAIT?`Partie ${FAIT} terminée`:"Révision terminée"}</b><span>${suite()}</span>${segments()}</div>`;$("pied").innerHTML='<button class="btn" id="fin">Terminer</button>';return}
   const top=`<div class="top"><span>${c.p} · ${X.portions[c.p-1]}</span><span class="badge">${c.type}</span></div>`,notes=(c.why?`<div class="why"><span class="lbl">Explication</span>${c.why}</div>`:"")+(c.trap?`<div class="trap"><span class="lbl">Attention</span>${c.trap}</div>`:"");
   const rep=c.t?`<div class="q" id="rep">${trous(c.t,1)}</div>`:`<div class="q">${c.q}</div>${c.fv?"":F(c.fr)}<hr id="answer"><div class="r" id="rep">${c.r}</div>${F(c.fv)}`;
   const gr=!dos&&!c.fr&&(c.t||c.q).replace(/<[^>]*>/g,"").length<110,met=(h,cl,n=3)=>{for(const s of["", " serre"," serre mini"].slice(0,n))for(const k of s.length>7?[19,18,17,16,15.5,14.5,14]:gr&&!s?[23,21,19,18,17,16,15.5]:[19,18,17,16,15.5]){z.className=cl+s;z.style.fontSize=k+"px";z.innerHTML=h;if(z.scrollHeight<=z.clientHeight+1&&z.scrollWidth<=z.clientWidth+1)return true}return false},
   force=(h,cl)=>{for(const k of[14,13,12]){z.className=cl+" serre mini micro";z.style.fontSize=k+"px";z.innerHTML=h;const f=z.querySelector("svg.fig"),d=z.scrollHeight-z.clientHeight;if(f&&d>0)f.style.height=Math.max(96,f.getBoundingClientRect().height-d-2)+"px";if(z.scrollHeight<=z.clientHeight+1)return}z.classList.add("defile")};
   if(!dos){$("pied").innerHTML='<button class="btn" id="voir">Voir la réponse</button>';met(top+`<div class="q">${c.t?trous(c.t,0):c.q}</div>${F(c.fr)}${c.hint?`<div class="hintbox">${ind?`<div class="hint">${c.hint}</div>`:'<button class="hint" data-a="ind">Indice</button>'}</div>`:""}`,"recto")||force(z.innerHTML,"recto");return}
-  $("pied").innerHTML=["À revoir","Je savais"].map((g,i)=>`<button class="nt" data-g="${i}">${g}<small>${i?"revient "+quand(apres(c.id,1)[1]-today()):"revient tout à l’heure"}</small></button>`).join("");
+  $("pied").innerHTML=["À revoir","Je savais"].map((g,i)=>`<button class="nt" data-g="${i}">${g}<small>${i?"à revoir "+quand(apres(c.id,1)[1]-today()):"dans quelques cartes"}</small></button>`).join("");
   const b=t=>`<div class="hintbox"><button class="hint" data-a="expl">${t}</button></div>`,d=c.t?"":"back",sec=`<div class="r" id="rep">${c.r}</div>${F(c.fv)}`;
   if(expl)met(top+notes+b("Réponse"),"back")||force(top+notes+b("Réponse"),"back");
   else{const x=notes?b("Explication"):"";met(top+rep+notes,d,2)||met(top+rep+x,d)||met(top+sec+x,d)||force(top+sec+x,d)}};
