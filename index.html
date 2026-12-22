@@ -31,9 +31,15 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 
 <main class="ecran" id="piles">
 <style>
-#piles h1{flex:none;font-size:30px;line-height:1.2;letter-spacing:-.5px;margin:2px 2px 22px}#piles .fach{flex:none;font-size:16px;line-height:1.35;color:var(--mute);margin:32px 2px 0}
-.pile{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:14px;width:100%;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}.pile:active{background:var(--why)}
-.pile svg:first-child{width:44px;height:44px;display:block}.pile b{display:block;font-size:18px;line-height:1.3}.pile span span{display:block;font-size:15px;line-height:1.35;color:var(--mute)}.pile svg.i{width:20px;height:20px;color:var(--edge)}
+#piles h1{flex:none;font-size:30px;line-height:1.2;letter-spacing:-.5px;margin:2px 2px 18px}#piles .fach{flex:none;font-size:16px;line-height:1.35;color:var(--mute);margin:32px 2px 0}
+#lpiles{flex:1;min-height:0}
+.pile{position:relative;display:flex;flex-direction:column;width:100%;height:min(100%,350px);overflow:hidden;background:var(--A);color:#fff;border-radius:22px;transition:transform .15s}.pile:active{transform:scale(.98)}
+.art{flex:1;min-height:0;width:100%;display:block}.art path{fill:none;stroke-width:6;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.tx{flex:none;padding:14px 18px 20px}.tx b{display:block;font-size:24px;line-height:1.25;letter-spacing:-.4px}.tx small{display:block;font-size:15px;line-height:1.4;color:#cdd8ee}
+.va{position:absolute;right:18px;bottom:45px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--A);display:grid;place-items:center}
+.sg{display:flex;gap:4px;margin-top:15px}.sg i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--sgp,#fff) var(--k),var(--sgv,#ffffff42) var(--k))}
+@media(max-width:350px){#piles .fach{font-size:15px;letter-spacing:-.1px}.tx b{font-size:21px}.tx small{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.trace{animation:tr 1s cubic-bezier(.45,0,.2,1) backwards}@keyframes tr{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}.btn,.nt,.po{transition:transform .12s}.btn:active,.nt:active,.po:active{transform:scale(.975)}.entre{animation:en .2s ease-out}@keyframes en{from{opacity:.25;transform:translateY(9px)}}}
 </style>
 <p class="fach">Enseignement scientifique, Terminale</p><h1>Mes cartes</h1><div id="lpiles"></div>
 </main>
@@ -125,7 +131,7 @@ button.hint{display:inline-block;min-height:44px;padding:7px 18px;border:1px sol
 @media(max-height:600px){#etude .haut{height:44px}#carte{padding:8px 11px 6px}.nt{height:50px}.serre .top{margin-bottom:.4em!important;padding-bottom:3px}.mini .hintbox{margin-top:6px}}
 @media(max-width:330px){#carte .data{font-size:.78em}}
 @media(max-width:374px){#carte .data td,#carte .data th{padding-left:4px;padding-right:4px}#carte .top{font-size:13px}#carte .top span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.fini{height:100%;display:grid;align-content:center;text-align:center;gap:6px}.fini .dq{width:104px;height:104px;font-size:40px;margin:0 auto 14px}.fini b{font-size:24px;letter-spacing:-.2px}.fini span{color:var(--mute);font-size:17px}
+.fini{height:100%;display:grid;align-content:center;text-align:center;gap:6px}.fini .dq{width:104px;height:104px;font-size:40px;margin:0 auto 14px}.fini b{font-size:24px;letter-spacing:-.2px}.fini>span{color:var(--mute);font-size:17px}.fini .sg{--sgp:var(--A);--sgv:var(--line);width:210px;margin:20px auto 0}
 </style>
 <div class="haut"><button id="r2" aria-label="Retour aux portions"></button><div id="reste" role="progressbar" aria-label="Avancement"><i></i></div><button id="annule" aria-label="Annuler la dernière réponse"></button></div>
 <div id="carte" aria-live="polite"></div><div id="pied"></div>
@@ -147,14 +153,15 @@ const vu=c=>S.c[c.id],du=c=>vu(c)&&vu(c)[1]<=today(),de=p=>C.filter(c=>c.p==p);
 const jour=()=>{const r=C.filter(du),p=S.neuf==today()?0:P.findIndex((_,i)=>de(i+1).some(c=>!vu(c)))+1;return{r,n:p?de(p).filter(c=>!vu(c)):[],p}};
 const pl=n=>n+(n>1?" cartes":" carte");
 // ---------- piles : une entrée par pile réellement disponible
-// motif Hardy-Weinberg : un hétérozygote, dans les couleurs des cartes
-const couverture=()=>'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0A50 50 0 0 0 50 100Z" fill="var(--A)"/><path d="M50 0A50 50 0 0 1 50 100Z" fill="var(--a)"/><g fill="#fff" font-size="38" font-weight="700" text-anchor="middle"><text x="29" y="63">A</text><text x="70" y="63">a</text></g></svg>';
+// couverture : les trois courbes q², p² et 2pq, tirées des cartes de la portion 4
+const couverture=()=>`<svg class="art${debut?" trace":""}" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26Q150 142 300 142" stroke="#e0b24e"/><path d="M0 142Q150 142 300 26" stroke="#fff"/><path d="M0 142Q150 26 300 142" stroke="#63c4bd"/></svg>`;
+let debut=true;const segments=()=>`<span class="sg">${P.map((_,i)=>{const l=de(i+1);return`<i style="--k:${l.filter(vu).length/l.length*100}%"></i>`}).join("")}</span>`;
 const PILES=[{nom:"Hardy-Weinberg",couverture}];
 const prochain=()=>C.some(c=>!vu(c))?today()+1:Math.min(...Object.values(S.c).map(v=>v[1]).filter(d=>d>today())); // tant qu’il reste des portions, la suite est demain
 const action=j=>j.r.length?`Réviser ${pl(Math.min(LOT,j.r.length))}`:`Apprendre ${pl(j.n.length)}`;
 const etudie=()=>{const j=jour();lance(j.r.length?j.r.sort((a,b)=>vu(a)[1]-vu(b)[1]).slice(0,LOT):j.n)};
 const piles=()=>{const j=jour(),a=j.r.length+j.n.length;
-  $("lpiles").innerHTML=PILES.map(p=>`<button class="pile">${p.couverture()}<span><b>${p.nom}</b><span>${pl(C.length)}, ${a?`${a} aujourd’hui`:`suite ${quand(prochain()-today())}`}</span></span>${ico("m9 5 7 7-7 7")}</button>`).join("")};
+  $("lpiles").innerHTML=PILES.map(p=>`<button class="pile">${p.couverture()}<span class="tx"><b>${p.nom}</b><small>${pl(C.length)}, ${a?`${a} aujourd’hui`:`suite ${quand(prochain()-today())}`}</small>${segments()}</span><span class="va">${ico("m9 5 7 7-7 7")}</span></button>`).join("");debut=false};
 $("lpiles").onclick=e=>{if(e.target.closest(".pile"))montre("portions")};
 // ---------- portions : disque vide, rempli à moitié, plein
 const disque=(p,k)=>`<span class="dq${k>=1?" p":""}" style="--k:${k>=1?100:0}%">${p}</span>`;
@@ -173,7 +180,7 @@ const trous=(t,o)=>t.replace(/\{\{c\d+::(.*?)\}\}/g,(_,x)=>`<span class="cloze">
 const F=x=>x?`<div class="f">${x}</div>`:"";
 const etude=()=>{const c=by[Q[0]],z=$("carte");$("annule").style.visibility=pile.length?"":"hidden";
   const jg=$("reste").firstElementChild;jg.style.width=(N-Q.length)/N*100+"%";
-  if(!c){z.className="";z.style.fontSize="";z.innerHTML=`<div class="fini">${FAIT?disque(FAIT,1):""}<b>${FAIT?`Portion ${FAIT} terminée`:"Révision terminée"}</b><span>Prochaines cartes ${quand(prochain()-today())}</span></div>`;$("pied").innerHTML='<button class="btn" id="fin">Terminer</button>';return}
+  if(!c){z.className="";z.style.fontSize="";z.innerHTML=`<div class="fini">${FAIT?disque(FAIT,1):""}<b>${FAIT?`Portion ${FAIT} terminée`:"Révision terminée"}</b><span>Prochaines cartes ${quand(prochain()-today())}</span>${segments()}</div>`;$("pied").innerHTML='<button class="btn" id="fin">Terminer</button>';return}
   const top=`<div class="top"><span>${c.p} · ${P[c.p-1]}</span><span class="badge">${c.type}</span></div>`,notes=(c.why?`<div class="why"><span class="lbl">Explication</span>${c.why}</div>`:"")+(c.trap?`<div class="trap"><span class="lbl">Attention</span>${c.trap}</div>`:"");
   const rep=c.t?`<div class="q" id="rep">${trous(c.t,1)}</div>`:`<div class="q">${c.q}</div>${c.fv?"":F(c.fr)}<hr id="answer"><div class="r" id="rep">${c.r}</div>${F(c.fv)}`;
   const gr=!dos&&!c.fr&&(c.t||c.q).replace(/<[^>]*>/g,"").length<110,met=(h,cl,n=3)=>{for(const s of["", " serre"," serre mini"].slice(0,n))for(const k of s.length>7?[19,18,17,16,15.5,14.5,14]:gr&&!s?[23,21,19,18,17,16,15.5]:[19,18,17,16,15.5]){z.className=cl+s;z.style.fontSize=k+"px";z.innerHTML=h;if(z.scrollHeight<=z.clientHeight+1&&z.scrollWidth<=z.clientWidth+1)return true}return false};
@@ -182,9 +189,10 @@ const etude=()=>{const c=by[Q[0]],z=$("carte");$("annule").style.visibility=pile
   const b=t=>`<div class="hintbox"><button class="hint" data-a="expl">${t}</button></div>`,d=c.t?"":"back",sec=`<div class="r" id="rep">${c.r}</div>${F(c.fv)}`;
   if(expl)met(top+notes+b("Réponse"),"back");
   else met(top+rep+notes,d,2)||met(top+rep+b("Explication"),d)||met(top+sec+b("Explication"),d)};
-const tourne=()=>{dos=true;etude()};
+const entre=()=>{const z=$("carte");for(const e of z.children){if(dos&&e.matches(".top,.q:not(#rep)"))continue;e.classList.remove("entre");void e.offsetWidth;e.classList.add("entre")}};
+const tourne=()=>{dos=true;etude();entre()};
 const note=g=>{const id=Q[0];pile.push(JSON.stringify([id,S.c[id]||null,Q,S.neuf]));const v=S.c[id]||[0,0,0,0],neuve=!S.c[id];S.c[id]=[...apres(id,g),v[2]+1,v[3]+(g?0:1)];
-  Q.shift();if(!g)Q.splice(Math.min(4,Q.length),0,id);if(neuve&&de(by[id].p).every(vu))S.neuf=today();dos=expl=ind=false;save();etude()};
+  Q.shift();if(!g)Q.splice(Math.min(4,Q.length),0,id);if(neuve&&de(by[id].p).every(vu))S.neuf=today();dos=expl=ind=false;save();etude();entre()};
 $("annule").onclick=()=>{const[id,v,q,n]=JSON.parse(pile.pop());v?S.c[id]=v:delete S.c[id];Q=q;S.neuf=n;dos=true;expl=false;save();etude()};
 $("r2").onclick=()=>montre(dou);
 $("pied").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.dataset.g?note(+b.dataset.g):b.id=="voir"?tourne():montre(dou)};
